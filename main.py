@@ -1,4 +1,3 @@
-
 import os
 import re
 import json
@@ -26,6 +25,12 @@ raw_token = os.getenv("DISCORD_TOKEN", "").strip()
 TOKEN = raw_token.strip('"').strip("'").strip()
 
 OWNER_ID = 1535146655999983698
+
+# Danh sách ID được phép dùng lệnh của bot (chủ bot luôn nằm trong danh sách)
+ALLOWED_USER_IDS = {
+    OWNER_ID,
+    1129693551584882771,
+}
 
 # Danh sách ID được miễn trừ (không bao giờ tự động gửi nội quy khi vào voice)
 EXCLUDED_USER_IDS = {
@@ -987,9 +992,9 @@ bot = VoiceLockBot()
 # ==================================================
 
 def is_authorized(user: discord.User | discord.Member, guild: discord.Guild = None) -> bool:
-    # Chỉ duy nhất chủ bot (OWNER_ID) mới có quyền sử dụng lệnh,
-    # ngoài người đó ra không ai có thể dùng được lệnh kể cả chủ server.
-    return user.id == OWNER_ID
+    # Chỉ những ID nằm trong ALLOWED_USER_IDS (gồm chủ bot) mới được dùng lệnh,
+    # ngoài ra không ai có thể dùng được lệnh kể cả chủ server.
+    return user.id in ALLOWED_USER_IDS
 
 
 def authorized_only():
